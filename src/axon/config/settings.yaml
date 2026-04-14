@@ -1,0 +1,13 @@
+model:
+  provider: openai
+  name: gpt-5.4
+
+rag:
+  collection_name: axon_kb
+  persist_directory: .chroma_db
+  chunk_size: 1000
+  chunk_overlap: 200
+  k: 4
+
+tasks:
+  directory: .tasks
