@@ -25,6 +25,7 @@ from axon.tools.task_tools import (
 )
 from axon.tools.rag_tool import rag_search
 from axon.tools.web_search import web_search
+from axon.tools.subagent_tools import task, init_subagent_tools
 
 load_dotenv()
 
@@ -63,19 +64,18 @@ init_rag_tool(retriever)
 
 llm = create_llm()
 
+
+# 基础tools (不包含task)
+BASE_TOOLS = [bash, read_file, write_file, edit_file]
+init_subagent_tools(BASE_TOOLS)
+
+# 完整tool_list
 tool_list = [
-    bash,
-    read_file,
-    write_file,
-    edit_file,
-    task_create,
-    task_get,
-    task_list,
-    task_update,
-    background_run,
-    check_background,
-    rag_search,
-    web_search,
+    *BASE_TOOLS,  # bash, read_file, write_file, edit_file
+    task_create, task_get, task_list, task_update,
+    background_run, check_background,
+    rag_search, web_search,
+    task, 
 ]
 tool_map = {t.name: t for t in tool_list}
 

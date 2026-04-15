@@ -81,7 +81,18 @@ axon 使用 Chroma 作为轻量级本地向量库。
 
 当前知识库中包含了 LangChain / LangGraph / LlamaIndex 官方文档的精选摘要。
 
-### 6. 结构化输出
+### 6. Subagent 委托
+
+axon 支持通过 **隔离的 context** 派生出 subagent 来处理聚焦的子任务。这能防止中间探索细节污染主对话，保持主 context 的干净。
+
+- **Context 隔离**：每个 subagent 有独立的 message 列表，不继承父 agent 历史
+- **基于类型的工具限制**：不同 agent 类型（explore、code、plan）有不同的工具权限
+- **仅返回 summary**：subagent 只返回最终总结，不返回完整执行历史
+- **安全边界**：max_turns 限制防止无限循环
+
+这是构建多 agent 编排系统的核心模式。
+
+### 7. 结构化输出
 
 研究型请求会被格式化为稳定的结构，例如：
 
@@ -103,12 +114,14 @@ axon/
 │   │   ├── loop.py
 │   │   ├── planner.py
 │   │   ├── background.py
-│   │   └── continuation.py
+│   │   ├── continuation.py
+│   │   └── subagent.py        # 新增：subagent 执行引擎
 │   ├── tools/
 │   │   ├── file_ops.py
 │   │   ├── task_tools.py
 │   │   ├── rag_tool.py
-│   │   └── web_search.py
+│   │   ├── web_search.py
+│   │   └── subagent_tools.py # 新增：task 委托工具
 │   ├── rag/
 │   │   └── store.py
 │   ├── prompts/
@@ -160,6 +173,19 @@ Create 3 tasks: Setup project, Write code, Write tests. Make them depend on each
 - 创建任务并设置依赖
 - 任务落盘保存
 - 重启后仍可重新读取
+
+### Demo 4 —— Subagent 委托
+
+```text
+查找这个项目中所有与认证相关的文件，然后总结你找到的内容。
+```
+
+预期行为：
+
+- 派生出带有隔离 context 的 subagent
+- explore agent 使用只读工具搜索文件
+- subagent 只返回简洁的总结
+- 主对话保持干净，没有探索过程的噪音
 
 ## 技术栈
 
@@ -227,6 +253,16 @@ python main.py
 - 还没有 context compaction
 - 还没有显式的 error recovery policy
 - RAG 知识库规模还较小，主要由手工精选内容组成
+
+## 已实现功能
+
+- [x] 手写 Agent Loop
+- [x] 任务规划与持久化
+- [x] 后台任务执行 + 自动续跑
+- [x] 联网搜索
+- [x] 本地 RAG 知识库
+- [x] Subagent 委托
+- [x] 结构化输出
 
 ## Roadmap
 

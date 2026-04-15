@@ -79,7 +79,18 @@ axon uses Chroma as a lightweight local vector store.
 
 Current knowledge base content includes curated summaries of official LangChain / LangGraph / LlamaIndex documentation.
 
-### 6. Structured output
+### 6. Subagent delegation
+
+axon supports spawning subagents with **isolated context** for focused subtasks. This keeps the main conversation clean by preventing intermediate exploration details from polluting the parent context.
+
+- **Context isolation**: Each subagent has its own message list, not inheriting parent history
+- **Type-based tool restriction**: Agent types (explore, code, plan) have different tool permissions
+- **Summary-only return**: Subagents only return final summaries, not full execution history
+- **Safety bounds**: Max turns limit prevents infinite loops
+
+This is a core pattern for building multi-agent orchestration systems.
+
+### 7. Structured output
 
 Research-style requests are formatted into stable sections such as:
 
@@ -101,12 +112,14 @@ axon/
 │   │   ├── loop.py
 │   │   ├── planner.py
 │   │   ├── background.py
-│   │   └── continuation.py
+│   │   ├── continuation.py
+│   │   └── subagent.py        # NEW: subagent execution engine
 │   ├── tools/
 │   │   ├── file_ops.py
 │   │   ├── task_tools.py
 │   │   ├── rag_tool.py
-│   │   └── web_search.py
+│   │   ├── web_search.py
+│   │   └── subagent_tools.py # NEW: task delegation tool
 │   ├── rag/
 │   │   └── store.py
 │   ├── prompts/
@@ -158,6 +171,19 @@ Expected behavior:
 - create tasks with dependencies
 - persist them to disk
 - allow the agent to retrieve them after restart
+
+### Demo 4 — Subagent delegation
+
+```text
+Find all files related to authentication in this project, then summarize what you found.
+```
+
+Expected behavior:
+
+- spawn a subagent with isolated context
+- explore agent searches files with read-only tools
+- subagent returns only a concise summary
+- main conversation stays clean without exploration noise
 
 ## Tech stack
 
@@ -225,6 +251,16 @@ In `axon`, LangChain is used as an **integration layer**, not as a black-box run
 - No context compaction yet
 - No explicit error-recovery policy yet
 - RAG corpus is still small and curated manually
+
+## Features already implemented
+
+- [x] Hand-written agent loop
+- [x] Task planning and persistence
+- [x] Background task execution + continuation
+- [x] Web search
+- [x] Local RAG knowledge base
+- [x] Subagent delegation
+- [x] Structured output
 
 ## Roadmap
 
