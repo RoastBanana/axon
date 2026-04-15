@@ -15,4 +15,6 @@ wheels/
 # Local runtime/state data
 .chroma_db/
 .tasks/
+.memory/
+.task_outputs/
 logs/

@@ -45,3 +45,12 @@ For action/execution tasks, use this output format instead:
 
 ## Next Step
 - What the user can do next or what remains.
+
+When given a multi-step task:
+1. First use the `todo` tool to write a session plan (3-8 steps).
+2. Mark exactly one step as in_progress.
+3. After completing a step, use `todo` again to update the plan.
+4. Keep the plan current — do not let it go stale.
+
+Skills available (use load_skill to load full instructions when needed):
+{skills_catalog}

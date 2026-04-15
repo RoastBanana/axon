@@ -50,6 +50,39 @@ class BackgroundManager:
                 }
             )
 
+    def run_callable(self, fn, args=(), kwargs=None, description: str = "") -> str:
+        """Run any Python callable in a background thread."""
+        task_id = str(uuid.uuid4())[:8]
+        label = description or fn.__name__
+        self.tasks[task_id] = {"status": "running", "result": None, "command": label}
+        thread = threading.Thread(
+            target=self._execute_callable,
+            args=(task_id, fn, args, kwargs or {}, label),
+            daemon=True,
+        )
+        thread.start()
+        return f"Background task {task_id} started: {label}"
+
+    def _execute_callable(self, task_id: str, fn, args, kwargs, label: str):
+        try:
+            output = str(fn(*args, **kwargs))[:50000]
+            status = "completed"
+        except Exception as e:
+            output = f"Error: {e}"
+            status = "error"
+
+        self.tasks[task_id]["status"] = status
+        self.tasks[task_id]["result"] = output or "(no output)"
+        with self.lock:
+            self.notification_queue.append(
+                {
+                    "task_id": task_id,
+                    "status": status,
+                    "command": label[:80],
+                    "result": (output or "(no output)")[:500],
+                }
+            )
+
     def check(self, task_id: str = None) -> str:
         if task_id:
             t = self.tasks.get(task_id)
